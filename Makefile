@@ -2,7 +2,7 @@ SHELL := /bin/bash
 PYTHON := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: setup setup-e2e dev check test test-e2e clean
+.PHONY: setup setup-e2e migrate migration-check dev check test test-e2e clean
 
 setup:
 	@test -x $(PYTHON) || python3 -m venv .venv
@@ -12,6 +12,12 @@ setup:
 
 setup-e2e:
 	npm --prefix apps/web exec -- playwright install chromium
+
+migrate:
+	$(PYTHON) -m alembic -c apps/api/alembic.ini upgrade head
+
+migration-check:
+	$(PYTHON) -m alembic -c apps/api/alembic.ini check
 
 dev:
 	./scripts/dev.sh
