@@ -1,0 +1,88 @@
+[
+  {
+    "key": "SYNLI2021",
+    "version": 1,
+    "library": {
+      "type": "user",
+      "id": 999999,
+      "name": "Synthetic Library"
+    },
+    "data": {
+      "key": "SYNLI2021",
+      "version": 1,
+      "itemType": "journalArticle",
+      "title": "边界空间与港口叙事：虚构文本的空间组织",
+      "creators": [
+        {
+          "creatorType": "author",
+          "firstName": "明川",
+          "lastName": "李"
+        }
+      ],
+      "publicationTitle": "跨域文学研究",
+      "volume": "12",
+      "pages": "33-48",
+      "date": "2021",
+      "language": "zh-CN",
+      "DOI": "10.0000/synthetic.li.2021",
+      "tags": [
+        {
+          "tag": "边界空间"
+        },
+        {
+          "tag": "完全合成"
+        }
+      ],
+      "collections": [
+        "SYNTHETIC"
+      ]
+    },
+    "meta": {
+      "creatorSummary": "李明川",
+      "parsedDate": "2021"
+    }
+  },
+  {
+    "key": "SYNKATO24",
+    "version": 1,
+    "library": {
+      "type": "user",
+      "id": 999999,
+      "name": "Synthetic Library"
+    },
+    "data": {
+      "key": "SYNKATO24",
+      "version": 1,
+      "itemType": "journalArticle",
+      "title": "境界空間としての霧港――移動と停滞の語り",
+      "creators": [
+        {
+          "creatorType": "author",
+          "firstName": "遥",
+          "lastName": "加藤"
+        }
+      ],
+      "publicationTitle": "架空日本文学论集",
+      "volume": "8",
+      "pages": "11-27",
+      "date": "2024",
+      "language": "ja-JP",
+      "DOI": "10.0000/synthetic.kato.2024",
+      "tags": [
+        {
+          "tag": "境界空間"
+        },
+        {
+          "tag": "synthetic"
+        }
+      ],
+      "collections": [
+        "SYNTHETIC"
+      ]
+    },
+    "meta": {
+      "creatorSummary": "加藤遥",
+      "parsedDate": "2024"
+    }
+  }
+]

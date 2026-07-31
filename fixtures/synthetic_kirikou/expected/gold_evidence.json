@@ -1,0 +1,48 @@
+[
+  {
+    "evidence_id": "EVD-001",
+    "task_ids": [
+      "CMT-001"
+    ],
+    "file": "input/references/ref_01_boundary_space_zh.pdf",
+    "page": 2,
+    "quote": "港口空间研究主要沿着迁移、贸易记忆与城市边缘三条路径展开。"
+  },
+  {
+    "evidence_id": "EVD-002",
+    "task_ids": [
+      "CMT-002"
+    ],
+    "file": "input/references/ref_02_threshold_narrative_ja.pdf",
+    "page": 1,
+    "quote": "境界空間は、領域を接続するだけでなく、帰属判断を一時的に不確定にする。"
+  },
+  {
+    "evidence_id": "EVD-003",
+    "task_ids": [
+      "CMT-003"
+    ],
+    "file": "input/original/kirikou_original_horizontal.pdf",
+    "page": 2,
+    "quote": "霧の向こうで汽笛が一度だけ鳴り、澪は橋の中央で足を止めた。"
+  },
+  {
+    "evidence_id": "EVD-004",
+    "task_ids": [
+      "CMT-004",
+      "REV-001"
+    ],
+    "file": "input/references/ref_03_memory_return_zh.pdf",
+    "page": 2,
+    "quote": "单一动作只能支持局部解释，不能独立证明人物已经完成身份转换。"
+  },
+  {
+    "evidence_id": "EVD-005",
+    "task_ids": [
+      "EXT-002"
+    ],
+    "file": "input/references/ref_04_evidence_cards_two_column.pdf",
+    "page": 1,
+    "quote": "证据卡片应区分原文、研究者概括与模型推论。"
+  }
+]

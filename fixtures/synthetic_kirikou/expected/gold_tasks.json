@@ -1,0 +1,106 @@
+[
+  {
+    "task_id": "CMT-001",
+    "source_type": "word_comment",
+    "source_file": "input/c_journal_with_feedback.docx",
+    "source_text": "“研究较少”过于笼统。请列出现有研究的主要路径，再明确本文补充了什么。",
+    "anchor_text": "现有研究较少讨论港口空间的叙事作用",
+    "paragraph_id": "KS-P004",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "CMT-002",
+    "source_type": "word_comment",
+    "source_file": "input/c_journal_with_feedback.docx",
+    "source_text": "请给出可操作的定义，并说明它与一般的“过渡空间”有什么区别。",
+    "anchor_text": "边界空间",
+    "paragraph_id": "KS-P006",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "CMT-003",
+    "source_type": "word_comment",
+    "source_file": "input/c_journal_with_feedback.docx",
+    "source_text": "请核对日文引文，补充原作页码，并说明“停步”如何支撑你的判断。",
+    "anchor_text": "霧の向こうで汽笛が一度だけ鳴り、澪は橋の中央で足を止めた",
+    "paragraph_id": "KS-P008",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "CMT-004",
+    "source_type": "word_comment",
+    "source_file": "input/c_journal_with_feedback.docx",
+    "source_text": "“证明”过强。单一细节最多支持一种解释，请降低断言强度并补充证据。",
+    "anchor_text": "这一细节证明主人公已经完成了身份转换",
+    "paragraph_id": "KS-P010",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "CMT-005",
+    "source_type": "word_comment",
+    "source_file": "input/c_journal_with_feedback.docx",
+    "source_text": "结论明显过度概括。请限定到本文材料和分析范围，不要推及全部现代日本文学。",
+    "anchor_text": "揭示了所有现代日本文学共同的空间规律",
+    "paragraph_id": "KS-P013",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "REV-001",
+    "source_type": "tracked_change",
+    "source_file": "input/c_journal_with_feedback.docx",
+    "source_text": "人物始终处于被动状态 -> 人物在往返行动中持续协商归属",
+    "anchor_text": "从人物行动来看",
+    "paragraph_id": "KS-P011",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "EXT-001",
+    "source_type": "separate_file",
+    "source_file": "input/teacher_feedback.txt",
+    "source_text": "第三节先分析车站、桥和港湾，再放汇总表；目前表格出现在论证之前。",
+    "anchor_text": null,
+    "paragraph_id": "KS-P007",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "EXT-002",
+    "source_type": "separate_file",
+    "source_file": "input/teacher_feedback.txt",
+    "source_text": "补一段方法说明：你的文本细读具体观察哪些语言和叙事现象？",
+    "anchor_text": null,
+    "paragraph_id": "KS-P005",
+    "risk": "high",
+    "requires_human_approval": true
+  },
+  {
+    "task_id": "CHAT-001",
+    "source_type": "cross_source_duplicate",
+    "source_file": "input/chat_feedback.txt",
+    "source_text": "摘要里把研究问题直接说出来，不要只写“讨论”。",
+    "anchor_text": null,
+    "paragraph_id": "KS-P002",
+    "risk": "medium",
+    "requires_human_approval": true,
+    "duplicate_source_files": [
+      "input/chat_feedback.txt",
+      "input/c_journal_with_feedback.docx"
+    ]
+  },
+  {
+    "task_id": "CHAT-002",
+    "source_type": "chat",
+    "source_file": "input/chat_feedback.txt",
+    "source_text": "最后统一“霧港／雾港”“境界空間／边界空间”的中日文写法。",
+    "anchor_text": null,
+    "paragraph_id": null,
+    "risk": "medium",
+    "requires_human_approval": true
+  }
+]

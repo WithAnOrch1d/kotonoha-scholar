@@ -1,0 +1,152 @@
+{
+  "dataset_id": "kotonoha-synthetic-kirikou-v1",
+  "generated_at": "2026-07-31T01:00:00+00:00",
+  "license": "CC0-1.0",
+  "all_content_is_synthetic": true,
+  "font_used_for_raster_assets": "/mnt/c/Windows/Fonts/NotoSansSC-VF.ttf",
+  "expected": {
+    "raw_feedback_items": 11,
+    "gold_tasks": 10,
+    "gold_evidence": 5,
+    "feedback_docx_structure": {
+      "comments": 6,
+      "insertions": 1,
+      "deletions": 1,
+      "tables": 1,
+      "text_boxes": 1,
+      "citation_fields": 1,
+      "footnotes": 1,
+      "images": 1
+    }
+  },
+  "pdf_checks": {
+    "input/original/kirikou_original_horizontal.pdf": {
+      "pages": 3,
+      "extractable_characters": 295
+    },
+    "input/original/kirikou_vertical_scan.pdf": {
+      "pages": 1,
+      "extractable_characters": 0
+    },
+    "input/references/ref_01_boundary_space_zh.pdf": {
+      "pages": 3,
+      "extractable_characters": 412
+    },
+    "input/references/ref_02_threshold_narrative_ja.pdf": {
+      "pages": 3,
+      "extractable_characters": 336
+    },
+    "input/references/ref_03_memory_return_zh.pdf": {
+      "pages": 2,
+      "extractable_characters": 213
+    },
+    "input/references/ref_04_evidence_cards_two_column.pdf": {
+      "pages": 2,
+      "extractable_characters": 360
+    }
+  },
+  "evidence_checks": {
+    "EVD-001": true,
+    "EVD-002": true,
+    "EVD-003": true,
+    "EVD-004": true,
+    "EVD-005": true
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1573,
+      "sha256": "f6c7427400e818ed1efebb24652d7eaca585ef3b24daa00f69939bf1ec4cad1e"
+    },
+    {
+      "path": "expected/gold_evidence.json",
+      "bytes": 1325,
+      "sha256": "38c324bfdb917d4ff156251dd561e77139e36264c39f2bf505d2a7c73f33e00b"
+    },
+    {
+      "path": "expected/gold_tasks.json",
+      "bytes": 3878,
+      "sha256": "526acc9e2288f72a4dfeb4199f1ce7339d35b7c94183c654974fd983304e7bb9"
+    },
+    {
+      "path": "input/c_journal_draft.docx",
+      "bytes": 60258,
+      "sha256": "1e7edf831d05b3057eadd3b4c34d56968e3abeda302b6997e6b6015046a6d4bd"
+    },
+    {
+      "path": "input/c_journal_with_feedback.docx",
+      "bytes": 61537,
+      "sha256": "44bc758d71c31501cd6abb2d123bf3f99b7f71fa4e22b666cce1f2bd7b8da7f0"
+    },
+    {
+      "path": "input/chat_feedback.txt",
+      "bytes": 244,
+      "sha256": "7fe7b89350832c021568dd8af153e6415855202d41e28518ca57c92b1d890626"
+    },
+    {
+      "path": "input/original/kirikou_original_horizontal.pdf",
+      "bytes": 6090,
+      "sha256": "686c2ad4f37ba2981b3a38b1a3b23772d456b762b1c318d88a67078b3f59d6df"
+    },
+    {
+      "path": "input/original/kirikou_vertical_ground_truth.txt",
+      "bytes": 292,
+      "sha256": "546d66813ff1c7d5c6679c2750f7312a35262be83101fe25a66e74be2b055535"
+    },
+    {
+      "path": "input/original/kirikou_vertical_scan.pdf",
+      "bytes": 215529,
+      "sha256": "5e8767bfd272227a2853c070edd80f6e18a10d6328fb3e8e90446a025fe22743"
+    },
+    {
+      "path": "input/original/kirikou_vertical_scan.png",
+      "bytes": 184944,
+      "sha256": "610224ca5300e120b6b2542e32778fb78ab3afa7b3a2988b7dcf15786a27d886"
+    },
+    {
+      "path": "input/proposal_draft.tex",
+      "bytes": 932,
+      "sha256": "2b39bb80cfe4660f98ae6cdc2aa5cfbe218aa3890c087f8e97c7d84c8287c2b6"
+    },
+    {
+      "path": "input/references/ref_01_boundary_space_zh.pdf",
+      "bytes": 6387,
+      "sha256": "43acfb431f6ed4f4873965766139462b1724625023661c96e0c7d6dc37999e76"
+    },
+    {
+      "path": "input/references/ref_02_threshold_narrative_ja.pdf",
+      "bytes": 6191,
+      "sha256": "4a4c25786438af3a79649591e061f97abcf2ad6921788909745203a447ca0934"
+    },
+    {
+      "path": "input/references/ref_03_memory_return_zh.pdf",
+      "bytes": 4597,
+      "sha256": "5a218dc85997b166431469f273c9a58d1dc9e0caa533915d45ad000e0a09ba89"
+    },
+    {
+      "path": "input/references/ref_04_evidence_cards_two_column.pdf",
+      "bytes": 7777,
+      "sha256": "775b5351f9826c05644a9161d41b04207d01a2484aee8d0bc65435497bb26655"
+    },
+    {
+      "path": "input/synthetic_references.bib",
+      "bytes": 487,
+      "sha256": "4cb6592cb6a1d6483cfb716d259d89974c5f8bcdf72fc6422f7431b2fea560dc"
+    },
+    {
+      "path": "input/teacher_feedback.txt",
+      "bytes": 239,
+      "sha256": "0003a7807f2519b129ad9910298d505753f31198c07becc96f30112333a77feb"
+    },
+    {
+      "path": "input/zotero_api_v3_fixture.json",
+      "bytes": 1860,
+      "sha256": "cc441ebe74f33f7c568eb6bc1a55fa66e968e667b39bc03f4719252683122dfd"
+    },
+    {
+      "path": "support/space_map.png",
+      "bytes": 21768,
+      "sha256": "0c78c930bea5823873335aaee20c907eda97698c5cbd8e825509046424da7641"
+    }
+  ]
+}

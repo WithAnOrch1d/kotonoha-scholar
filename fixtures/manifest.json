@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "dataset_id": "kotonoha-synthetic-c-journal-v1",
+  "generated_at": "2026-07-31T00:00:00Z",
+  "seed": 20260731,
+  "license": "CC0-1.0",
+  "synthetic": true,
+  "description": "Entirely fictional C-journal revision fixture for Kotonoha Scholar.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2552,
+      "sha256": "64a6937fe3784a9ecd323e2dc3d39db29b8de4d76ac67fac5221e0290ed1722c"
+    },
+    {
+      "path": "assets/boundary_route.png",
+      "bytes": 34428,
+      "sha256": "03efca34ff18ae2961c95d0eea61ee7a8efd625c61c1608549d6c9d1bcd7b193"
+    },
+    {
+      "path": "expected/comments.json",
+      "bytes": 1260,
+      "sha256": "6678b8a31f83916edb0d6781ed02e865479bc167eac4aa9077008d5cb87427fb"
+    },
+    {
+      "path": "expected/document_structure.json",
+      "bytes": 557,
+      "sha256": "87cf3f3293a61c212f361df7fb5f185a5a38e6f9d9c08fa662c191cc11254651"
+    },
+    {
+      "path": "expected/evidence_cases.json",
+      "bytes": 1176,
+      "sha256": "374ae3a855bc25d8309a179e3e7089dd34a11f3c18361976e732cdd377ccd774"
+    },
+    {
+      "path": "feedback/chat_feedback.md",
+      "bytes": 504,
+      "sha256": "97e5f65f4d9b8a340bbf6248c3515f1acbb922458d45a8f0f6847d5fdef29396"
+    },
+    {
+      "path": "feedback/teacher_feedback_memo.docx",
+      "bytes": 37673,
+      "sha256": "21f62213e0211d3068ffba65b51a50dce58df158ac243fe8d94d6418ce9b635f"
+    },
+    {
+      "path": "original/kirisato_horizontal.pdf",
+      "bytes": 30867,
+      "sha256": "366249733ca2d64d3d8840ac3e76caba5ad7cb9fadd315f47b2f547b0e3fab45"
+    },
+    {
+      "path": "original/kirisato_vertical_ground_truth.txt",
+      "bytes": 310,
+      "sha256": "3070f30f00c37faba51a59bc6d15eadadda489fbcd84e3721257d0868124f6e0"
+    },
+    {
+      "path": "original/kirisato_vertical_scan.pdf",
+      "bytes": 248974,
+      "sha256": "3b86223cd7723912b515c7deeaf96d91691c49b04671108068137d39a001ab29"
+    },
+    {
+      "path": "original/kirisato_vertical_scan.png",
+      "bytes": 230496,
+      "sha256": "c127f70eb9ab0a5144a9316202d185f4ead6a2506f5904268298bcc7e1590300"
+    },
+    {
+      "path": "references/ref_01_boundary_space_cn.pdf",
+      "bytes": 39454,
+      "sha256": "fc4660707dc58be4e9c5c9958275d502a364bc031b9796bb07ba1d9ddadad7e5"
+    },
+    {
+      "path": "references/ref_02_threshold_narrative_ja.pdf",
+      "bytes": 39408,
+      "sha256": "83bc5678a3fc2014770664a3ec2823b9c770c93b9a643c6248e483e043a54f1d"
+    },
+    {
+      "path": "references/ref_03_sound_memory_cn.pdf",
+      "bytes": 32074,
+      "sha256": "c0e6d6726e1145396138cc946da768deede052c304d82bbf9907a74020bfa9d9"
+    },
+    {
+      "path": "references/ref_04_archive_method_ja.pdf",
+      "bytes": 29735,
+      "sha256": "60d2660650600fd140feaee74ca8546ee117f50e95a59ec0c38f32e0d4001f15"
+    },
+    {
+      "path": "references/ref_05_two_column_review.pdf",
+      "bytes": 35119,
+      "sha256": "7075459c749ad53ad5108b5347ae6564d38f1e4b53714349f2facfc86923cd3f"
+    },
+    {
+      "path": "source/c_journal_draft.docx",
+      "bytes": 80691,
+      "sha256": "0a00ab032606c970482d2468951290b31a90a607221db9c3879d3cada2489edf"
+    },
+    {
+      "path": "source/c_journal_draft.tex",
+      "bytes": 1317,
+      "sha256": "d21bcc42d923431c7863da9961012e15e5eba1c8d030ea5856222dbd5988a0c9"
+    },
+    {
+      "path": "source/c_journal_with_teacher_feedback.docx",
+      "bytes": 71475,
+      "sha256": "6da6f534b225547b5fcdb11a608c9ba3856e90b16306fcec5d7574757d0f622a"
+    },
+    {
+      "path": "source/synthetic_references.bib",
+      "bytes": 453,
+      "sha256": "e2ff9ab291862bc12a50b18de6255a784a32f505bc60ac2e49d6766cea0fe943"
+    }
+  ]
+}

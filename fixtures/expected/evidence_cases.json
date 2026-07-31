@@ -1,0 +1,30 @@
+[
+  {
+    "id": "EVID-001",
+    "query": "港口和桥为何属于界限空间",
+    "expected_file": "references/ref_01_boundary_space_cn.pdf",
+    "expected_page": 2,
+    "excerpt": "港湾与桥梁并非静态背景，而是角色在进入与离开之间重新判断自身位置的界限装置。"
+  },
+  {
+    "id": "EVID-002",
+    "query": "境界空間と語りの焦点化",
+    "expected_file": "references/ref_02_threshold_narrative_ja.pdf",
+    "expected_page": 2,
+    "excerpt": "境界空間は、人物の移動を示すだけでなく、語りの焦点が外部から内部へ切り替わる契機として機能する。"
+  },
+  {
+    "id": "EVID-003",
+    "query": "足音 声音 记忆 转折",
+    "expected_file": "references/ref_03_sound_memory_cn.pdf",
+    "expected_page": 2,
+    "excerpt": "重复出现的足音只有在叙述视角同步变化时，才足以构成记忆转换的文本证据。"
+  },
+  {
+    "id": "EVID-004",
+    "query": "竖排原作 桥 对岸 灯",
+    "expected_file": "original/kirisato_vertical_scan.pdf",
+    "expected_page": 1,
+    "excerpt": "澪は橋の手前で立ち止まり、向こう岸の灯を数えた。"
+  }
+]
