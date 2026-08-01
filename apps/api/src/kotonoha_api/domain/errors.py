@@ -32,3 +32,19 @@ class InvalidDocumentError(ParsingError):
 
 class OcrUnavailableError(ParsingError):
     """OCR is required but the configured OCR engine is unavailable."""
+
+
+class UploadTooLargeError(DomainError):
+    """An upload exceeded the configured streaming byte limit."""
+
+
+class UnsafeUploadError(DomainError):
+    """An upload has an unsupported name, format, or file signature."""
+
+
+class JobStateConflictError(DomainError):
+    """A requested job transition is invalid for its current state."""
+
+
+class ParseExecutionError(ParsingError):
+    """The isolated parser could not run or returned an invalid result."""

@@ -7,7 +7,11 @@ from io import BytesIO
 from pathlib import Path
 from typing import BinaryIO
 
-from kotonoha_api.domain.errors import ArtifactIntegrityError, UnsafeStorageKeyError
+from kotonoha_api.domain.errors import (
+    ArtifactIntegrityError,
+    UnsafeStorageKeyError,
+    UploadTooLargeError,
+)
 
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 STORAGE_KEY_PATTERN = re.compile(
@@ -39,9 +43,17 @@ class ArtifactStore:
     def put_bytes(self, data: bytes, *, expected_sha256: str | None = None) -> StoredArtifact:
         return self.put_stream(BytesIO(data), expected_sha256=expected_sha256)
 
-    def put_stream(self, stream: BinaryIO, *, expected_sha256: str | None = None) -> StoredArtifact:
+    def put_stream(
+        self,
+        stream: BinaryIO,
+        *,
+        expected_sha256: str | None = None,
+        max_bytes: int | None = None,
+    ) -> StoredArtifact:
         if expected_sha256 is not None and not SHA256_PATTERN.fullmatch(expected_sha256):
             raise ArtifactIntegrityError("expected a lowercase SHA-256 hex digest")
+        if max_bytes is not None and max_bytes < 1:
+            raise ValueError("maximum artifact size must be positive")
 
         temporary_root = self.root / ".tmp"
         temporary_root.mkdir(parents=True, exist_ok=True)
@@ -55,6 +67,10 @@ class ArtifactStore:
                 while chunk := stream.read(self.chunk_size):
                     digest.update(chunk)
                     byte_size += len(chunk)
+                    if max_bytes is not None and byte_size > max_bytes:
+                        raise UploadTooLargeError(
+                            f"upload exceeds the configured {max_bytes}-byte limit"
+                        )
                     temporary.write(chunk)
                 temporary.flush()
                 os.fsync(temporary.fileno())
@@ -100,6 +116,25 @@ class ArtifactStore:
     def read_bytes(self, storage_key: str) -> bytes:
         with self.open(storage_key) as artifact:
             return artifact.read()
+
+    def verify(self, storage_key: str) -> StoredArtifact:
+        target = self.resolve(storage_key)
+        if not target.is_file():
+            raise FileNotFoundError(storage_key)
+        expected_sha256 = target.name
+        digest = hashlib.sha256()
+        byte_size = 0
+        with target.open("rb") as artifact:
+            while chunk := artifact.read(self.chunk_size):
+                digest.update(chunk)
+                byte_size += len(chunk)
+        if digest.hexdigest() != expected_sha256:
+            raise ArtifactIntegrityError("stored artifact bytes do not match their storage key")
+        return StoredArtifact(
+            sha256=expected_sha256,
+            storage_key=storage_key,
+            byte_size=byte_size,
+        )
 
     def _validate_existing(self, target: Path, *, sha256: str, byte_size: int) -> None:
         if target.stat().st_size != byte_size:

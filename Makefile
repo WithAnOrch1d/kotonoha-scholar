@@ -6,7 +6,7 @@ PANDOC_DIR := $(CURDIR)/data/tools/pandoc-$(PANDOC_VERSION)/bin
 OCR_MEMORY_LIMIT := 1073741824
 OCR_SWAP_LIMIT := 268435456
 
-.PHONY: setup setup-e2e setup-pandoc setup-ocr migrate migration-check parsing-check test-ocr dev check test test-e2e clean
+.PHONY: setup setup-e2e setup-pandoc setup-ocr migrate migration-check parsing-check job-check test-ocr dev check test test-e2e clean
 
 setup:
 	@test -x $(PYTHON) || python3 -m venv .venv
@@ -36,6 +36,11 @@ parsing-check:
 		$(PYTHON) -m pytest apps/api/tests -m system_pandoc
 	$(MAKE) test-ocr
 
+job-check:
+	@systemctl --user is-system-running | grep -Fxq running || \
+		{ echo "A running systemd user manager is required for parser cgroups." >&2; exit 1; }
+	$(PYTHON) -m pytest apps/api/tests -m system_cgroup
+
 test-ocr:
 	systemd-run --user --pipe --wait --collect --quiet \
 		-p MemoryMax=$(OCR_MEMORY_LIMIT) -p MemorySwapMax=$(OCR_SWAP_LIMIT) \
@@ -50,14 +55,14 @@ check:
 	$(PYTHON) -m ruff check apps/api
 	$(PYTHON) -m ruff format --check apps/api
 	$(PYTHON) -m mypy apps/api/src apps/api/tests
-	$(PYTHON) -m pytest apps/api/tests -m 'not system_pandoc and not ocr_acceptance'
+	$(PYTHON) -m pytest apps/api/tests -m 'not system_pandoc and not ocr_acceptance and not system_cgroup'
 	npm --prefix apps/web run lint
 	npm --prefix apps/web run typecheck
 	npm --prefix apps/web run test
 	npm --prefix apps/web run build
 
 test:
-	$(PYTHON) -m pytest apps/api/tests -m 'not system_pandoc and not ocr_acceptance'
+	$(PYTHON) -m pytest apps/api/tests -m 'not system_pandoc and not ocr_acceptance and not system_cgroup'
 	npm --prefix apps/web run test
 
 test-e2e:

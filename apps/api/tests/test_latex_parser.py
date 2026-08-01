@@ -87,7 +87,7 @@ def test_parsing_service_dispatches_and_rejects_unknown_format(tmp_path: Path) -
     result = ParsingService().parse(FIXTURES / "source/c_journal_draft.tex")
     assert result.source_path.suffix == ".tex"
 
-    unsupported = tmp_path / "notes.md"
+    unsupported = tmp_path / "notes.rtf"
     unsupported.write_text("notes", encoding="utf-8")
-    with pytest.raises(UnsupportedFormatError, match=r"\.md"):
+    with pytest.raises(UnsupportedFormatError, match=r"\.rtf"):
         ParsingService().parse(unsupported)

@@ -12,6 +12,9 @@ DOMAIN_TABLES = {
     "documents",
     "document_versions",
     "content_blocks",
+    "document_annotations",
+    "document_parses",
+    "parse_jobs",
 }
 
 
@@ -25,7 +28,7 @@ def test_migration_upgrades_fresh_database_and_matches_metadata(tmp_path: Path) 
         assert DOMAIN_TABLES.issubset(inspect(engine).get_table_names())
         with engine.connect() as connection:
             assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                "20260731_0001"
+                "e65ce32a1f7b"
             )
     finally:
         engine.dispose()

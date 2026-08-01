@@ -14,6 +14,7 @@ dependencies = [
   "pylatexenc==2.11",
   "pymupdf==1.28.0",
   "pydantic-settings==2.14.2",
+  "python-multipart==0.0.32",
   "python-docx==1.2.0",
   "sqlalchemy==2.0.51",
   "uvicorn[standard]==0.52.0",
@@ -40,6 +41,7 @@ addopts = "-ra --strict-config --strict-markers"
 testpaths = ["tests"]
 markers = [
   "ocr_acceptance: runs default Tesseract OCR against the fixed CER gate",
+  "system_cgroup: requires a running systemd user manager for parser isolation",
   "system_pandoc: requires the local Pandoc binary",
 ]
 

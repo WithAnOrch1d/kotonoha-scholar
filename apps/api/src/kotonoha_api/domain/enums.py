@@ -39,3 +39,21 @@ class BlockKind(StrEnum):
     FIELD = "field"
     PAGE = "page"
     OTHER = "other"
+
+
+class AnnotationKind(StrEnum):
+    COMMENT = "comment"
+    INSERTION = "insertion"
+    DELETION = "deletion"
+
+
+class JobType(StrEnum):
+    PARSE_DOCUMENT = "parse_document"
+
+
+class JobStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
