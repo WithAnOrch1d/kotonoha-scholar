@@ -16,3 +16,19 @@ class ArtifactIntegrityError(DomainError):
 
 class UnsafeStorageKeyError(DomainError):
     """A storage key is malformed or escapes the artifact root."""
+
+
+class ParsingError(DomainError):
+    """A source document cannot be converted into the canonical parse model."""
+
+
+class UnsupportedFormatError(ParsingError):
+    """No parser is registered for the source document format."""
+
+
+class InvalidDocumentError(ParsingError):
+    """A document is malformed, unsafe, or missing a required package part."""
+
+
+class OcrUnavailableError(ParsingError):
+    """OCR is required but the configured OCR engine is unavailable."""

@@ -46,7 +46,7 @@ Kotonoha Scholar 希望提供一个以用户材料为优先、关键结论可追
 
 ## 当前阶段
 
-阶段 0 的调研与合成样本、阶段 1 的工程骨架、阶段 2 的领域模型与本地数据层均已通过验收。真实脱敏材料后续作为补充回归集。
+阶段 0 的调研与合成样本、阶段 1 的工程骨架、阶段 2 的领域模型与本地数据层、阶段 3 的文档解析 PoC 均已通过验收。DOCX 批注/修订与复杂对象、数字 PDF、日文竖排 OCR 和 LaTeX 已有固定回归门槛；真实脱敏材料后续作为补充回归集。
 
 ## 当前文件
 
@@ -67,6 +67,19 @@ make dev         # 启动 API 与 Web；浏览器访问 http://127.0.0.1:5173
 make check       # 运行格式、静态检查、单元测试和生产构建
 ```
 
+阶段 3 的严格验收需要本地 Pandoc 与中日文 Tesseract 数据。Ubuntu/WSL 一次性配置：
+
+```bash
+sudo apt update
+sudo apt install -y tesseract-ocr tesseract-ocr-jpn \
+  tesseract-ocr-jpn-vert tesseract-ocr-chi-sim
+make setup-pandoc   # 下载并校验项目固定的官方 Pandoc 3.10.1，无需 sudo
+make setup-ocr      # 检查 Tesseract 与 jpn_vert 是否可用
+make parsing-check  # 严格验证 Pandoc 与日文竖排 OCR；依赖缺失时失败
+```
+
+这些解析组件只在本机处理材料，不会发送到云端。普通 DOCX 解析不启动 Pandoc；显式交叉校验才在 1 GiB 内存、256 MiB 交换区和 30 秒上限内运行它。默认 OCR 使用 Tesseract，固定竖排样本 CER 为 12.36%，验收峰值 RSS 约 181 MiB。PaddleOCR medium 因本机实测超过 5 GiB 而未选为默认，Docling 等重型模型也只在固定评测证明现有路径不足后再考虑。
+
 首次运行浏览器端到端测试时额外执行：
 
 ```bash
@@ -78,4 +91,4 @@ make test-e2e
 
 ## 下一步
 
-等待用户确认后进入阶段 3，用合成材料验证 DOCX 批注/修订、PDF 页码/OCR 与 LaTeX 解析方案；取得真实脱敏材料后补充验证格式保真和实际检索质量。
+进入阶段 4，实现项目、文件上传、受控解析 Job、状态与失败恢复 API。取得真实脱敏材料后补充验证格式保真和实际检索质量，但不阻塞当前实现。

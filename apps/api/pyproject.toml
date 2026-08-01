@@ -10,12 +10,20 @@ requires-python = ">=3.12"
 dependencies = [
   "alembic==1.18.5",
   "fastapi==0.141.1",
+  "lxml==6.1.1",
+  "pylatexenc==2.11",
+  "pymupdf==1.28.0",
   "pydantic-settings==2.14.2",
+  "python-docx==1.2.0",
   "sqlalchemy==2.0.51",
   "uvicorn[standard]==0.52.0",
 ]
 
 [project.optional-dependencies]
+paddle-ocr-experiment = [
+  "paddleocr==3.7.0",
+  "paddlepaddle==3.3.1",
+]
 dev = [
   "httpx>=0.28.1,<0.29",
   "mypy>=2.3.0,<2.4",
@@ -30,6 +38,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
 testpaths = ["tests"]
+markers = [
+  "ocr_acceptance: runs default Tesseract OCR against the fixed CER gate",
+  "system_pandoc: requires the local Pandoc binary",
+]
 
 [tool.ruff]
 line-length = 100

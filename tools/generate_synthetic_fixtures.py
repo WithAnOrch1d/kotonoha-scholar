@@ -28,7 +28,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.pdfgen import canvas
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "fixtures" / "synthetic_kirikou"
 INPUT = DATASET / "input"
@@ -170,7 +169,9 @@ def configure_document(doc: Document) -> None:
     doc.core_properties.subject = "Kotonoha Scholar synthetic fixture"
     doc.core_properties.author = "Synthetic Test Author"
     doc.core_properties.keywords = "synthetic, fixture, Chinese, Japanese, comments"
-    doc.core_properties.comments = "All names, works, claims, and references are fictional."
+    doc.core_properties.comments = (
+        "All names, works, claims, and references are fictional."
+    )
     doc.core_properties.created = FIXED_TIME
     doc.core_properties.modified = FIXED_TIME
 
@@ -241,7 +242,7 @@ def add_commented_paragraph(
         spec = next(item for item in COMMENTS if item["id"] == comment_id)
         comment = doc.add_comment(
             anchor_run,
-            text=f'{comment_id}：{spec["text"]}',
+            text=f"{comment_id}：{spec['text']}",
             author="张导师（合成）",
             initials="ZD",
         )
@@ -279,12 +280,12 @@ def add_text_box(doc: Document, text: str) -> None:
     xml = (
         f'<w:r {nsdecls("w")} xmlns:v="urn:schemas-microsoft-com:vml">'
         "<w:pict>"
-        '<v:shape id="KotonohaTextBox1" type="#_x0000_t202" '
+        '<v:rect id="KotonohaTextBox1" '
         'style="width:360pt;height:42pt" stroked="t" fillcolor="#F2F2F2">'
-        "<v:textbox><w:txbxContent><w:p><w:r><w:t>"
+        '<v:textbox inset="6pt,4pt,6pt,4pt"><w:txbxContent><w:p><w:r><w:t>'
         f"{escape(text)}"
         "</w:t></w:r></w:p></w:txbxContent></v:textbox>"
-        "</v:shape></w:pict></w:r>"
+        "</v:rect></w:pict></w:r>"
     )
     paragraph._p.append(parse_xml(xml))
 
@@ -306,16 +307,22 @@ def create_map_image(font_path: Path) -> Path:
     draw = ImageDraw.Draw(image)
     title_font = ImageFont.truetype(str(font_path), 38)
     label_font = ImageFont.truetype(str(font_path), 30)
-    draw.text((40, 25), "《雾港纪事》空间关系图（合成）", fill="#202020", font=title_font)
+    draw.text(
+        (40, 25), "《雾港纪事》空间关系图（合成）", fill="#202020", font=title_font
+    )
     points = [
         ((170, 270), "车站", "#36688D"),
         ((540, 270), "雾桥", "#B24C3E"),
         ((900, 270), "港湾", "#3C7A57"),
     ]
     for (x, y), label, color in points:
-        draw.rounded_rectangle((x - 110, y - 55, x + 110, y + 55), radius=12, outline=color, width=6)
+        draw.rounded_rectangle(
+            (x - 110, y - 55, x + 110, y + 55), radius=12, outline=color, width=6
+        )
         bbox = draw.textbbox((0, 0), label, font=label_font)
-        draw.text((x - (bbox[2] - bbox[0]) / 2, y - 20), label, fill=color, font=label_font)
+        draw.text(
+            (x - (bbox[2] - bbox[0]) / 2, y - 20), label, fill=color, font=label_font
+        )
     draw.line((280, 270, 430, 270), fill="#555555", width=6)
     draw.polygon(((430, 270), (410, 258), (410, 282)), fill="#555555")
     draw.line((650, 270, 790, 270), fill="#555555", width=6)
@@ -415,14 +422,14 @@ def build_article(path: Path, font_path: Path, *, feedback: bool) -> None:
     )
     p = doc.add_paragraph()
     set_run_font(
-        p.add_run(
-            "空间不是故事的静态背景，而是通过人物移动、停顿与回望参与叙事组织"
-        )
+        p.add_run("空间不是故事的静态背景，而是通过人物移动、停顿与回望参与叙事组织")
     )
     add_citation_field(p, "（加藤，2024：14）")
     p.add_run("[[FOOTNOTE_1]]")
     add_bookmark(p, 9, "KS-P007")
-    add_text_box(doc, "材料说明：作品、人物、期刊与参考文献均为合成内容，仅用于软件测试。")
+    add_text_box(
+        doc, "材料说明：作品、人物、期刊与参考文献均为合成内容，仅用于软件测试。"
+    )
 
     h3 = doc.add_heading("三、车站、雾桥与港湾", level=1)
     add_bookmark(h3, 10, "KS-H003")
@@ -536,7 +543,7 @@ def add_footnotes_and_canonicalize(path: Path) -> None:
             '<w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr>'
             '<w:footnoteReference w:id="1"/>'
             "</w:r>"
-        ).encode("utf-8")
+        ).encode()
     )
     parent.replace(old_run, reference_run)
     parts["word/document.xml"] = etree.tostring(
@@ -584,10 +591,10 @@ def add_footnotes_and_canonicalize(path: Path) -> None:
         '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>'
         '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>'
         '<w:footnote w:id="1"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr>'
-        '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="1"/></w:r>'
-        '<w:r><w:t> 本文所称“边界空间”是测试用概念，需在修改稿中依据合成参考文献进一步限定。</w:t></w:r>'
+        '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteRef/></w:r>'
+        "<w:r><w:t> 本文所称“边界空间”是测试用概念，需在修改稿中依据合成参考文献进一步限定。</w:t></w:r>"
         "</w:p></w:footnote></w:footnotes>"
-    ).encode("utf-8")
+    ).encode()
 
     temp_path = path.with_suffix(".tmp")
     with zipfile.ZipFile(temp_path, "w", compression=zipfile.ZIP_DEFLATED) as target:
@@ -610,7 +617,11 @@ def chunk_text(text: str, width: int) -> list[str]:
         if not paragraph:
             lines.append("")
             continue
-        lines.extend(textwrap.wrap(paragraph, width=width, break_long_words=True, break_on_hyphens=False))
+        lines.extend(
+            textwrap.wrap(
+                paragraph, width=width, break_long_words=True, break_on_hyphens=False
+            )
+        )
     return lines
 
 
@@ -688,20 +699,6 @@ def create_two_column_pdf(path: Path) -> None:
 
 
 def create_vertical_scan(font_path: Path) -> tuple[Path, Path]:
-    ground_truth = (
-        "霧港紀事　第二章\n"
-        "霧の向こうで汽笛が一度だけ鳴り、澪は橋の中央で足を止めた。\n"
-        "舊い驛の時計は六時を示していた。灣の燈は水面で細く搖れた。\n"
-        "澪は來た道を振り返り、まだ名のない境界に立っていると思った。"
-    )
-    ground_path = ORIGINAL / "kirikou_vertical_ground_truth.txt"
-    ground_path.write_text(ground_truth + "\n", encoding="utf-8")
-
-    width, height = 1654, 2339
-    image = Image.new("L", (width, height), 246)
-    draw = ImageDraw.Draw(image)
-    title_font = ImageFont.truetype(str(font_path), 58)
-    body_font = ImageFont.truetype(str(font_path), 48)
     columns = [
         "霧港紀事第二章",
         "霧の向こうで汽笛が一度だけ鳴り",
@@ -711,6 +708,15 @@ def create_vertical_scan(font_path: Path) -> tuple[Path, Path]:
         "澪は來た道を振り返り",
         "まだ名のない境界に立っていると思った",
     ]
+    ground_truth = "\n".join(columns)
+    ground_path = ORIGINAL / "kirikou_vertical_ground_truth.txt"
+    ground_path.write_text(ground_truth + "\n", encoding="utf-8")
+
+    width, height = 1654, 2339
+    image = Image.new("L", (width, height), 246)
+    draw = ImageDraw.Draw(image)
+    title_font = ImageFont.truetype(str(font_path), 58)
+    body_font = ImageFont.truetype(str(font_path), 48)
     x = width - 170
     for index, column in enumerate(columns):
         font = title_font if index == 0 else body_font
@@ -727,7 +733,9 @@ def create_vertical_scan(font_path: Path) -> tuple[Path, Path]:
         shade = rng.randrange(185, 242)
         image.putpixel((px, py), shade)
     image = image.filter(ImageFilter.GaussianBlur(radius=0.35))
-    image = image.rotate(0.35, resample=Image.Resampling.BICUBIC, expand=False, fillcolor=246)
+    image = image.rotate(
+        0.35, resample=Image.Resampling.BICUBIC, expand=False, fillcolor=246
+    )
 
     png_path = ORIGINAL / "kirikou_vertical_scan.png"
     image.save(png_path, optimize=True)
@@ -735,7 +743,9 @@ def create_vertical_scan(font_path: Path) -> tuple[Path, Path]:
     pdf = canvas.Canvas(str(pdf_path), pagesize=A4, pageCompression=0, invariant=1)
     pdf.setTitle("霧港紀事 第二章（合成竖排扫描）")
     pdf.setAuthor("青山遥（虚构）")
-    pdf.drawImage(str(png_path), 0, 0, width=A4[0], height=A4[1], preserveAspectRatio=True)
+    pdf.drawImage(
+        str(png_path), 0, 0, width=A4[0], height=A4[1], preserveAspectRatio=True
+    )
     pdf.showPage()
     pdf.save()
     return png_path, pdf_path
@@ -822,7 +832,9 @@ def write_zotero_fixture() -> None:
                 "version": 1,
                 "itemType": "journalArticle",
                 "title": "边界空间与港口叙事：虚构文本的空间组织",
-                "creators": [{"creatorType": "author", "firstName": "明川", "lastName": "李"}],
+                "creators": [
+                    {"creatorType": "author", "firstName": "明川", "lastName": "李"}
+                ],
                 "publicationTitle": "跨域文学研究",
                 "volume": "12",
                 "pages": "33-48",
@@ -843,7 +855,9 @@ def write_zotero_fixture() -> None:
                 "version": 1,
                 "itemType": "journalArticle",
                 "title": "境界空間としての霧港――移動と停滞の語り",
-                "creators": [{"creatorType": "author", "firstName": "遥", "lastName": "加藤"}],
+                "creators": [
+                    {"creatorType": "author", "firstName": "遥", "lastName": "加藤"}
+                ],
                 "publicationTitle": "架空日本文学论集",
                 "volume": "8",
                 "pages": "11-27",
@@ -892,8 +906,10 @@ def write_gold_files() -> None:
     for feedback in EXTERNAL_FEEDBACK:
         task = {
             "task_id": feedback["id"],
-            "source_type": "chat" if feedback["id"].startswith("CHAT") else "separate_file",
-            "source_file": f'input/{feedback["source"]}',
+            "source_type": "chat"
+            if feedback["id"].startswith("CHAT")
+            else "separate_file",
+            "source_file": f"input/{feedback['source']}",
             "source_text": feedback["text"],
             "anchor_text": None,
             "paragraph_id": feedback["paragraph_id"],
@@ -1099,12 +1115,18 @@ def inspect_docx(path: Path) -> dict[str, int]:
             else None
         )
         return {
-            "comments": len(comments.xpath(".//w:comment", namespaces={"w": W_NS})) if comments is not None else 0,
+            "comments": len(comments.xpath(".//w:comment", namespaces={"w": W_NS}))
+            if comments is not None
+            else 0,
             "insertions": len(document.xpath(".//w:ins", namespaces={"w": W_NS})),
             "deletions": len(document.xpath(".//w:del", namespaces={"w": W_NS})),
             "tables": len(document.xpath(".//w:tbl", namespaces={"w": W_NS})),
-            "text_boxes": len(document.xpath(".//w:txbxContent", namespaces={"w": W_NS})),
-            "citation_fields": len(document.xpath(".//w:fldSimple", namespaces={"w": W_NS})),
+            "text_boxes": len(
+                document.xpath(".//w:txbxContent", namespaces={"w": W_NS})
+            ),
+            "citation_fields": len(
+                document.xpath(".//w:fldSimple", namespaces={"w": W_NS})
+            ),
             "footnotes": 1 if "word/footnotes.xml" in names else 0,
             "images": len([name for name in names if name.startswith("word/media/")]),
         }
@@ -1127,8 +1149,14 @@ def validate_and_write_manifest(font_path: Path) -> dict:
     }
     if feedback_counts != expected_feedback:
         raise AssertionError(f"DOCX structure mismatch: {feedback_counts}")
-    if draft_counts["comments"] != 0 or draft_counts["insertions"] != 0 or draft_counts["deletions"] != 0:
-        raise AssertionError(f"Draft unexpectedly contains feedback markup: {draft_counts}")
+    if (
+        draft_counts["comments"] != 0
+        or draft_counts["insertions"] != 0
+        or draft_counts["deletions"] != 0
+    ):
+        raise AssertionError(
+            f"Draft unexpectedly contains feedback markup: {draft_counts}"
+        )
 
     pdf_checks = {}
     for pdf_path in sorted(DATASET.rglob("*.pdf")):
@@ -1138,10 +1166,16 @@ def validate_and_write_manifest(font_path: Path) -> dict:
             "pages": len(reader.pages),
             "extractable_characters": len(text.strip()),
         }
-    if pdf_checks["input/original/kirikou_vertical_scan.pdf"]["extractable_characters"] != 0:
+    if (
+        pdf_checks["input/original/kirikou_vertical_scan.pdf"]["extractable_characters"]
+        != 0
+    ):
         raise AssertionError("Vertical scan must remain image-only")
     for name, check in pdf_checks.items():
-        if name != "input/original/kirikou_vertical_scan.pdf" and check["extractable_characters"] < 20:
+        if (
+            name != "input/original/kirikou_vertical_scan.pdf"
+            and check["extractable_characters"] < 20
+        ):
             raise AssertionError(f"Expected selectable text in {name}: {check}")
 
     tasks = json.loads((EXPECTED / "gold_tasks.json").read_text(encoding="utf-8"))
@@ -1158,7 +1192,7 @@ def validate_and_write_manifest(font_path: Path) -> dict:
         evidence_checks[item["evidence_id"]] = found
         if not found:
             raise AssertionError(
-                f'Gold quote {item["evidence_id"]} not found on page {item["page"]}'
+                f"Gold quote {item['evidence_id']} not found on page {item['page']}"
             )
 
     files = []

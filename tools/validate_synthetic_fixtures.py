@@ -12,7 +12,6 @@ from lxml import etree
 from PIL import Image
 from pypdf import PdfReader
 
-
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "fixtures"
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -118,12 +117,10 @@ def validate_docx(validation: Validation) -> None:
         )
 
         deletions = [
-            "".join(node.itertext())
-            for node in root.xpath(".//w:del", namespaces=NS)
+            "".join(node.itertext()) for node in root.xpath(".//w:del", namespaces=NS)
         ]
         insertions = [
-            "".join(node.itertext())
-            for node in root.xpath(".//w:ins", namespaces=NS)
+            "".join(node.itertext()) for node in root.xpath(".//w:ins", namespaces=NS)
         ]
         for text in expected["tracked_deletions"]:
             validation.require(text in deletions, f"tracked deletion present: {text}")
@@ -131,14 +128,21 @@ def validate_docx(validation: Validation) -> None:
             validation.require(text in insertions, f"tracked insertion present: {text}")
 
         textboxes = root.xpath(".//w:txbxContent", namespaces=NS)
-        validation.require(
-            len(textboxes) == expected["textbox_count"], "textbox count"
-        )
+        validation.require(len(textboxes) == expected["textbox_count"], "textbox count")
         footnotes = footnotes_root.xpath(
-            './w:footnote[number(@w:id) > 0]', namespaces=NS
+            "./w:footnote[number(@w:id) > 0]", namespaces=NS
         )
         validation.require(
             len(footnotes) == expected["footnote_count"], "real footnote count"
+        )
+        validation.require(
+            not footnotes_root.xpath(".//w:footnoteReference", namespaces=NS),
+            "footnote body has no recursive footnote reference",
+        )
+        validation.require(
+            len(footnotes_root.xpath(".//w:footnoteRef", namespaces=NS))
+            == expected["footnote_count"],
+            "footnote body marker count",
         )
         fields = root.xpath(".//w:instrText", namespaces=NS)
         citation_fields = [
@@ -232,7 +236,7 @@ def main() -> int:
         validate_docx(validation)
         validate_pdfs(validation)
         validate_images_and_text(validation)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - CLI boundary emits a structured failure report.
         print(
             json.dumps(
                 {"ok": False, "error": str(exc), "checks": validation.checks},

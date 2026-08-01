@@ -1,6 +1,6 @@
 # Kotonoha Scholar 实施计划
 
-状态：阶段 0、阶段 1、阶段 2 已完成；等待用户确认进入阶段 3。
+状态：阶段 0、阶段 1、阶段 2、阶段 3 已完成；下一步进入阶段 4“项目与文件 API”。
 
 ## 执行方式
 
@@ -94,6 +94,24 @@
 | 测试 | pytest、Provider Fake、Vitest/Testing Library、OpenAPI 类型检查、Playwright |
 | 延迟决定 | OCR、Embedding、重排、默认模型、搜索 Provider 和前端组件库由对应 PoC 选择 |
 
+### 阶段 3 解析决策
+
+- DOCX 主解析采用 `python-docx 1.2 + lxml/OOXML`：前者交叉核对常规对象，后者保留批注锚点、插入/删除修订、脚注、字段、文本框和图片关系。Pandoc 3.10.1 仅作显式诊断，默认禁用；`--track-changes=all` 在 1 GiB 内存、256 MiB 交换区、32 tasks、32 MiB 输出和 30 秒 cgroup 上限内运行，失败不影响 OOXML 主结果。
+- 数字 PDF 采用 PyMuPDF，逐页保存 1-based 页码、文本块和 bbox；只有文本层不足的页面才触发 OCR，避免降低原生文本质量和无谓消耗。
+- OCR 首选本地 Tesseract 5，并为日文竖排使用 `jpn_vert`；自动结果保存引擎、语言、方向、置信度与页面图像哈希，低置信度必须人工复核，页级人工校正另行标记且不覆盖原文件。PP-OCRv6 medium 在 CPU 上超过 4 GiB 内存加 1 GiB swap，PP-OCRv5 mobile 又未达到竖排精度门槛，因此两者均不作为首版默认。
+- LaTeX 使用 pylatexenc AST，不执行 TeX、不读取 `\\input` 外部文件；输出标题、章节、段落、表格、脚注、引文键和源字符区间。复杂宏与多文件工程后续增加显式、受限的项目解析。
+- Docling 是复杂 PDF/版面失败时的重型回退候选，不在当前 7.6 GiB 本地环境中默认加载模型；只有固定版面评测证明 PyMuPDF 路径不足时才安装。
+- 普通回归运行 `make check`；阶段 3 严格出口运行 `make parsing-check`，Pandoc、Tesseract 或 `jpn_vert` 缺失时必须失败，不得以跳过代替通过。
+
+### 阶段 3 验收记录
+
+- 合成 DOCX 精确识别 6 条批注、1 条插入、1 条删除，以及表格、文本框、引文字段、脚注和图片各 1 个；OOXML、python-docx 与受限 Pandoc 交叉检查一致。
+- 合成脚注曾错误使用递归的 `w:footnoteReference`，会让 Pandoc 无界增长；现已改为合法的 `w:footnoteRef`，独立验证器增加防递归检查。默认解析不调用 Pandoc，即使诊断器遇到恶意或异常文件也受 cgroup、超时和输出大小限制。
+- 竖排扫描金标准已校正为与实际绘制像素一致；Tesseract `jpn_vert` 实测 CER 12.36%，人工页级校正后 CER 0。严格 OCR 验收峰值 RSS 约 181 MiB，耗时约 2 秒。
+- 30 份数字 PDF 按一次一个文件顺序解析通过；包含该用例的 52 项 API 普通回归峰值 RSS 约 205 MiB，无 swap、无 OOM。阶段 4 仍将解析 Job 放入受控子进程并限制并发为 1。
+- LaTeX 标题、章节、段落、表格、脚注、引文键和字符区间通过；非法 UTF-8、结构缺失与外部 `\\input` 均有确定性拒绝或告警。
+- `make parsing-check` 的 Pandoc 3.10.1 严格交叉校验与 Tesseract CER 门槛均已通过；固定样本独立验证为 111/111。
+
 ## LangGraph 主流程
 
 `intake -> cloud_scope_approval -> parse -> plan -> plan_approval -> extract_tasks -> retrieve -> evidence_approval -> propose -> academic/citation_approval -> structure_approval_if_needed -> apply_changes -> export_approval -> export`
@@ -107,7 +125,7 @@
 | 0 规格与样本 | 已完成：需求、两套合成材料、金标准、验收、数据与架构基线 |
 | 1 工程骨架 | 已完成：前后端、配置、代码质量、测试、一键开发命令和空应用全部通过 |
 | 2 领域与数据库 | 已完成：核心表、迁移、Repository、ArtifactStore 和隔离测试通过 |
-| 3 解析 PoC | DOCX/批注/修订、PDF/页码/OCR、LaTeX 达到解析门槛 |
+| 3 解析 PoC | 已完成：DOCX/批注/修订/复杂对象、PDF 页码与 bbox、Tesseract 竖排 OCR、人工校正、LaTeX 及受限 Pandoc 交叉校验全部通过 |
 | 4 项目与文件 API | 上传、哈希存储、解析 Job、状态、错误和恢复通过 |
 | 5 检索基线 | FTS5、多语言向量、RRF 和固定评测达到证据门槛 |
 | 6 模型与隐私 | OpenAI/DeepSeek、结构化输出、授权、重试、成本和契约测试通过 |

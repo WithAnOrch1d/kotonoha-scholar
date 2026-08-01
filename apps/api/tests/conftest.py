@@ -9,6 +9,7 @@ from kotonoha_api.db.database import Database
 from kotonoha_api.storage.artifact_store import ArtifactStore
 
 API_ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = API_ROOT.parents[1]
 
 
 def alembic_config(database_url: str) -> Config:
@@ -31,3 +32,8 @@ def migrated_database(tmp_path: Path) -> Iterator[Database]:
 @pytest.fixture
 def artifact_store(tmp_path: Path) -> ArtifactStore:
     return ArtifactStore(tmp_path / "artifacts")
+
+
+@pytest.fixture(scope="session")
+def repository_root() -> Path:
+    return REPOSITORY_ROOT

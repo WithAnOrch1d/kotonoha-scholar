@@ -70,13 +70,13 @@
     },
     {
       "path": "input/c_journal_draft.docx",
-      "bytes": 60258,
-      "sha256": "1e7edf831d05b3057eadd3b4c34d56968e3abeda302b6997e6b6015046a6d4bd"
+      "bytes": 60255,
+      "sha256": "182e67244e11bcd902359487f46ad4ea3af1f80b7d55f67c4ac50444cd82cb5c"
     },
     {
       "path": "input/c_journal_with_feedback.docx",
-      "bytes": 61537,
-      "sha256": "44bc758d71c31501cd6abb2d123bf3f99b7f71fa4e22b666cce1f2bd7b8da7f0"
+      "bytes": 61534,
+      "sha256": "ccac088ad57bb3102e42e87662beebf1341f488a44db169566b54216aa5e3cf0"
     },
     {
       "path": "input/chat_feedback.txt",
@@ -90,8 +90,8 @@
     },
     {
       "path": "input/original/kirikou_vertical_ground_truth.txt",
-      "bytes": 292,
-      "sha256": "546d66813ff1c7d5c6679c2750f7312a35262be83101fe25a66e74be2b055535"
+      "bytes": 274,
+      "sha256": "c6d642949fa45d9d245c8dcfed10c47936cd583d6c17c9c6ab61d7ed608e8375"
     },
     {
       "path": "input/original/kirikou_vertical_scan.pdf",
