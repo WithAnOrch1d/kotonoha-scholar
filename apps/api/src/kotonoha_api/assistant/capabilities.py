@@ -373,6 +373,12 @@ class CapabilityRegistry:
         if not isinstance(cloud, dict):
             raise WorkflowIntegrityError("assistant cloud configuration is malformed")
         provider = ModelProvider(str(cloud.get("provider")))
+        model = str(cloud.get("model", "")).strip()
+        if not model:
+            raise WorkflowIntegrityError("assistant cloud model is missing")
+        max_output_tokens = self._optional_cloud_budget(cloud, "max_output_tokens")
+        max_total_tokens = self._optional_cloud_budget(cloud, "max_total_tokens")
+        max_cost_microusd = self._optional_cloud_budget(cloud, "max_cost_microusd")
         with self.database.session() as session:
             preview = ModelGatewayService(
                 session,
@@ -382,9 +388,13 @@ class CapabilityRegistry:
                 owner_id=self._owner_id(run.project_id),
                 project_id=run.project_id,
                 provider=provider,
+                model=model,
                 purpose="assistant_document_question",
                 instruction=message.content,
                 evidence_chunk_ids=chunk_ids,
+                max_output_tokens=max_output_tokens,
+                max_total_tokens=max_total_tokens,
+                max_cost_microusd=max_cost_microusd,
             )
             return {
                 "model_task_id": str(preview.task.id),
@@ -396,6 +406,15 @@ class CapabilityRegistry:
                 "estimated_input_tokens": preview.task.estimated_input_tokens,
                 "estimated_cost_microusd": preview.task.estimated_cost_microusd,
             }
+
+    @staticmethod
+    def _optional_cloud_budget(cloud: dict[str, Any], key: str) -> int | None:
+        value = cloud.get(key)
+        if value is None:
+            return None
+        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+            raise WorkflowIntegrityError(f"assistant cloud {key} is malformed")
+        return value
 
     def _execute_model_task(
         self,

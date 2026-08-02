@@ -685,8 +685,12 @@ class AssistantTurnRequest(BaseModel):
     content: str = Field(min_length=1, max_length=20_000)
     document_version_ids: list[UUID] = Field(default_factory=list, max_length=100)
     evidence_chunk_ids: list[UUID] = Field(default_factory=list, max_length=100)
+    use_cloud_model: bool = False
     provider: ModelProvider = ModelProvider.DEEPSEEK
     model: str | None = Field(default=None, min_length=1, max_length=255)
+    max_output_tokens: int | None = Field(default=None, ge=64, le=32_000)
+    max_total_tokens: int | None = Field(default=None, ge=128, le=1_000_000)
+    max_cost_microusd: int | None = Field(default=None, ge=1, le=1_000_000_000)
 
     @field_validator("content")
     @classmethod
@@ -694,6 +698,16 @@ class AssistantTurnRequest(BaseModel):
         normalized = value.strip()
         if not normalized:
             raise ValueError("assistant turn cannot be blank")
+        return normalized
+
+    @field_validator("model")
+    @classmethod
+    def assistant_model_cannot_be_blank(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("assistant model cannot be blank")
         return normalized
 
     @field_validator("document_version_ids", "evidence_chunk_ids")

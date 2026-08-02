@@ -99,10 +99,11 @@ def _trace_node(store: AssistantStore, node_key: str) -> Node:
 def _triage_node(store: AssistantStore, planner: DeterministicAssistantPlanner) -> Node:
     def run(state: AssistantState) -> StateUpdate:
         store.begin_node(state, node_key="triage")
-        content, has_materials, previous_intent = store.source_context(state)
+        content, has_materials, cloud_requested, previous_intent = store.source_context(state)
         decision = planner.triage(
             content,
             has_materials=has_materials,
+            cloud_model_requested=cloud_requested,
             previous_intent=previous_intent,
         )
         store.finish_node(
@@ -126,11 +127,12 @@ def _draft_plan_node(
 ) -> Node:
     def run(state: AssistantState) -> StateUpdate:
         store.begin_node(state, node_key="draft_plan")
-        content, _has_materials, _previous_intent = store.source_context(state)
+        content, _has_materials, cloud_requested, _previous_intent = store.source_context(state)
         document_version_ids, evidence_chunk_ids = store.material_ids(state)
         decision = planner.triage(
             content,
             has_materials=bool(document_version_ids or evidence_chunk_ids),
+            cloud_model_requested=cloud_requested,
             previous_intent=(AgentIntent(state["intent"]) if state["intent"] else None),
         )
         draft = planner.draft_plan(

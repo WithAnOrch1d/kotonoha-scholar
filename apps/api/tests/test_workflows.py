@@ -244,7 +244,7 @@ def test_checkpoint_hmac_tampering_and_unlisted_tool_are_blocked(
 
     status_code, error = resume_current(client, project_id, snapshot)
     assert status_code == 409
-    assert error["detail"]["code"] == "state_conflict"
+    assert error["detail"]["code"] == "workflow_integrity_error"
 
     invalid_state = RevisionWorkflowState(
         run_id=str(run_id),

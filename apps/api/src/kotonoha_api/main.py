@@ -192,6 +192,8 @@ def create_app(
             status_code, code = 413, "upload_too_large"
         elif isinstance(error, UnsafeUploadError):
             status_code, code = 415, "unsafe_upload"
+        elif isinstance(error, WorkflowIntegrityError):
+            status_code, code = 409, "workflow_integrity_error"
         elif isinstance(
             error,
             (
@@ -201,7 +203,6 @@ def create_app(
                 ConsentRequiredError,
                 ExternalActionConflictError,
                 WorkflowConflictError,
-                WorkflowIntegrityError,
             ),
         ):
             status_code, code = 409, "state_conflict"

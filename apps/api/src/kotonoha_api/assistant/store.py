@@ -63,8 +63,12 @@ class AssistantTurnSpec:
     content: str
     document_version_ids: list[UUID]
     evidence_chunk_ids: list[UUID]
+    use_cloud_model: bool
     provider: str
     model: str
+    max_output_tokens: int | None = None
+    max_total_tokens: int | None = None
+    max_cost_microusd: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,7 +184,14 @@ class AssistantStore:
                         }
                         for item_id in spec.evidence_chunk_ids
                     ],
-                    "cloud": {"provider": spec.provider, "model": spec.model},
+                    "cloud": {
+                        "requested": spec.use_cloud_model,
+                        "provider": spec.provider,
+                        "model": spec.model,
+                        "max_output_tokens": spec.max_output_tokens,
+                        "max_total_tokens": spec.max_total_tokens,
+                        "max_cost_microusd": spec.max_cost_microusd,
+                    },
                 },
                 status=WorkflowStatus.RUNNING,
                 current_node="load_context",
@@ -209,7 +220,7 @@ class AssistantStore:
             rejected=False,
         )
 
-    def source_context(self, state: AssistantState) -> tuple[str, bool, AgentIntent | None]:
+    def source_context(self, state: AssistantState) -> tuple[str, bool, bool, AgentIntent | None]:
         with self.database.session() as session:
             run = self._require_internal_run(session, state)
             message = self._require_source_message(session, run, state)
@@ -228,7 +239,9 @@ class AssistantStore:
                 .order_by(AgentPlan.updated_at.desc())
                 .limit(1)
             )
-            return message.content, has_materials, previous_intent
+            cloud = manifest.get("cloud", {})
+            cloud_requested = isinstance(cloud, dict) and cloud.get("requested") is True
+            return message.content, has_materials, cloud_requested, previous_intent
 
     def material_ids(self, state: AssistantState) -> tuple[list[str], list[str]]:
         with self.database.session() as session:
@@ -501,6 +514,14 @@ class AssistantStore:
                 raise WorkflowIntegrityError("assistant task approval hash does not match")
             if not self.signer.verify(self._approval_payload(approval), approval.payload_hmac):
                 raise WorkflowIntegrityError("assistant task approval signature does not match")
+            current_subject = self._task_approval_subject(
+                session,
+                run,
+                task,
+                ApprovalType(approval.approval_type),
+            )
+            if current_subject != approval.subject_manifest:
+                raise WorkflowIntegrityError("assistant task approval subject changed")
             owner_id = UUID(str(resume_payload["decided_by"]))
             project = session.get(ResearchProject, run.project_id)
             if project is None or project.owner_id != owner_id:
@@ -1254,10 +1275,15 @@ class AssistantStore:
             "purpose": model_task.purpose,
             "provider": model_task.provider.value,
             "model": model_task.model,
+            "instruction": model_task.instruction,
             "material_manifest": model_task.material_manifest,
             "payload_sha256": model_task.payload_sha256,
+            "payload_bytes": model_task.payload_bytes,
             "estimated_input_tokens": model_task.estimated_input_tokens,
             "estimated_cost_microusd": model_task.estimated_cost_microusd,
+            "max_output_tokens": model_task.max_output_tokens,
+            "max_total_tokens": model_task.max_total_tokens,
+            "max_cost_microusd": model_task.max_cost_microusd,
             "allowed_decisions": ["approve", "reject"],
         }
 

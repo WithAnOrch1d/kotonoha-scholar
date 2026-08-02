@@ -43,6 +43,7 @@ class DeterministicAssistantPlanner:
         content: str,
         *,
         has_materials: bool,
+        cloud_model_requested: bool = False,
         previous_intent: AgentIntent | None,
     ) -> TriageDecision:
         normalized = content.strip().lower()
@@ -73,6 +74,12 @@ class DeterministicAssistantPlanner:
                 "continue_previous_intent",
             )
         intent = self._intent_for(normalized)
+        if cloud_model_requested and not has_materials:
+            return TriageDecision(
+                AssistantRoute.CLARIFY,
+                intent,
+                "cloud_material_is_missing",
+            )
         if intent == AgentIntent.REVISION and not has_materials:
             return TriageDecision(
                 AssistantRoute.CLARIFY,
@@ -88,7 +95,7 @@ class DeterministicAssistantPlanner:
         if (
             intent == AgentIntent.DOCUMENT_QA
             and has_materials
-            and any(marker in normalized for marker in CLOUD_MARKERS)
+            and (cloud_model_requested or any(marker in normalized for marker in CLOUD_MARKERS))
         ):
             return TriageDecision(
                 AssistantRoute.SPECIALIZED,

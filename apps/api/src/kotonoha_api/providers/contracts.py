@@ -23,7 +23,7 @@ class ResearchAssistanceResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     answer: str = Field(min_length=1, max_length=20_000)
-    claims: list[ResearchClaim] = Field(max_length=100)
+    claims: list[ResearchClaim] = Field(min_length=1, max_length=100)
     questions_for_user: list[str] = Field(max_length=20)
 
 

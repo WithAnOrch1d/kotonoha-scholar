@@ -123,8 +123,12 @@ def start_turn(
         content=payload.content,
         document_version_ids=payload.document_version_ids,
         evidence_chunk_ids=payload.evidence_chunk_ids,
+        use_cloud_model=payload.use_cloud_model,
         provider=payload.provider.value,
         model=model,
+        max_output_tokens=payload.max_output_tokens,
+        max_total_tokens=payload.max_total_tokens,
+        max_cost_microusd=payload.max_cost_microusd,
     )
     return _run_snapshot(
         runtime,

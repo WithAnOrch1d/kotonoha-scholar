@@ -295,7 +295,15 @@ def test_refusal_and_invalid_json_are_explicit_provider_outcomes() -> None:
                         "choices": [
                             {
                                 "finish_reason": "stop",
-                                "message": {"content": '{"answer":"missing required fields"}'},
+                                "message": {
+                                    "content": json.dumps(
+                                        {
+                                            "answer": "unsupported answer",
+                                            "claims": [],
+                                            "questions_for_user": [],
+                                        }
+                                    )
+                                },
                             }
                         ],
                         "usage": {},

@@ -80,8 +80,12 @@ class AssistantRuntime:
         content: str,
         document_version_ids: list[UUID],
         evidence_chunk_ids: list[UUID],
+        use_cloud_model: bool = False,
         provider: str,
         model: str,
+        max_output_tokens: int | None = None,
+        max_total_tokens: int | None = None,
+        max_cost_microusd: int | None = None,
     ) -> WorkflowRun:
         run = self.store.start_turn(
             owner_id=owner_id,
@@ -91,8 +95,12 @@ class AssistantRuntime:
                 content=content,
                 document_version_ids=document_version_ids,
                 evidence_chunk_ids=evidence_chunk_ids,
+                use_cloud_model=use_cloud_model,
                 provider=provider,
                 model=model,
+                max_output_tokens=max_output_tokens,
+                max_total_tokens=max_total_tokens,
+                max_cost_microusd=max_cost_microusd,
             ),
         )
         config = self._config(run.langgraph_thread_id)

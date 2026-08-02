@@ -42,6 +42,8 @@ from kotonoha_api.providers.contracts import (
 from kotonoha_api.providers.registry import ProviderRegistry
 from kotonoha_api.retrieval.embeddings import HashingTextEmbedder
 
+APPROVED_CLOUD_INSTRUCTION = "说明论文中的研究对象，并指出证据不足之处"  # noqa: RUF001
+
 
 class FakeDeepSeekProvider(ModelProviderClient):
     provider = ModelProvider.DEEPSEEK
@@ -142,15 +144,30 @@ def start_turn(
     *,
     document_version_ids: list[str] | None = None,
     evidence_chunk_ids: list[str] | None = None,
+    use_cloud_model: bool = False,
+    model: str | None = None,
+    max_output_tokens: int | None = None,
+    max_total_tokens: int | None = None,
+    max_cost_microusd: int | None = None,
 ) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "content": content,
+        "provider": "deepseek",
+        "use_cloud_model": use_cloud_model,
+        "document_version_ids": document_version_ids or [],
+        "evidence_chunk_ids": evidence_chunk_ids or [],
+    }
+    if model is not None:
+        payload["model"] = model
+    if max_output_tokens is not None:
+        payload["max_output_tokens"] = max_output_tokens
+    if max_total_tokens is not None:
+        payload["max_total_tokens"] = max_total_tokens
+    if max_cost_microusd is not None:
+        payload["max_cost_microusd"] = max_cost_microusd
     response = client.post(
         f"/api/v1/projects/{project_id}/assistant/threads/{thread_id}/turns",
-        json={
-            "content": content,
-            "provider": "deepseek",
-            "document_version_ids": document_version_ids or [],
-            "evidence_chunk_ids": evidence_chunk_ids or [],
-        },
+        json=payload,
     )
     assert response.status_code == 201, response.text
     return cast(dict[str, Any], response.json())
@@ -269,6 +286,12 @@ def test_research_intents_route_to_distinct_capabilities(
             assert str(child.parent_workflow_run_id) == completed["run"]["id"]
             assert child.graph_name == "revision_workflow"
             assert child.status.value == "waiting_for_approval"
+        recoverable = app.state.workflow_runtime.verify_recoverable(
+            owner_id=_settings.local_user_id,
+            project_id=UUID(project_id),
+            run_id=UUID(child_run_id),
+        )
+        assert recoverable.current_approval_id is not None
 
 
 def test_missing_material_clarifies_instead_of_forcing_revision_workflow(
@@ -394,9 +417,14 @@ def test_explicit_cloud_question_requires_exact_task_approval_before_fake_provid
             client,
             project_id,
             thread_id,
-            "请用DeepSeek回答这篇论文如何定义研究对象",
+            APPROVED_CLOUD_INSTRUCTION,
             document_version_ids=[version_id],
             evidence_chunk_ids=[chunk_id],
+            use_cloud_model=True,
+            model="deepseek-stage7c-test",
+            max_output_tokens=256,
+            max_total_tokens=6000,
+            max_cost_microusd=5000,
         )
         assert planned["current_approval"]["approval_type"] == "plan"
         assert fake.requests == []
@@ -407,6 +435,12 @@ def test_explicit_cloud_question_requires_exact_task_approval_before_fake_provid
         assert cloud_gate["current_approval"]["approval_type"] == "cloud_scope"
         subject = cloud_gate["current_approval"]["subject_manifest"]
         assert subject["provider"] == "deepseek"
+        assert subject["model"] == "deepseek-stage7c-test"
+        assert subject["instruction"] == APPROVED_CLOUD_INSTRUCTION
+        assert subject["payload_bytes"] > 0
+        assert subject["max_output_tokens"] == 256
+        assert subject["max_total_tokens"] == 6000
+        assert subject["max_cost_microusd"] == 5000
         with app.state.database.session() as session:
             model_task = session.get(ModelTask, UUID(subject["model_task_id"]))
             assert model_task is not None
@@ -414,10 +448,22 @@ def test_explicit_cloud_question_requires_exact_task_approval_before_fake_provid
         assert [item["chunk_id"] for item in subject["material_manifest"]] == [chunk_id]
         assert fake.requests == []
 
+        wrong_hash = client.post(
+            f"/api/v1/projects/{project_id}/assistant/runs/{planned['run']['id']}/resume",
+            json={
+                "approval_request_id": cloud_gate["current_approval"]["id"],
+                "payload_sha256": "0" * 64,
+                "decision": "approve",
+            },
+        )
+        assert wrong_hash.status_code == 409
+        assert fake.requests == []
+
         status_code, completed = resume(client, project_id, cloud_gate, decision="approve")
         assert status_code == 200, completed
         assert completed["run"]["status"] == "succeeded"
         assert len(fake.requests) == 1
+        assert fake.requests[0].model == "deepseek-stage7c-test"
         assert completed["results"][-1]["output_manifest"]["answer"] == (
             "合成模型仅根据授权证据回答。"
         )
@@ -426,6 +472,82 @@ def test_explicit_cloud_question_requires_exact_task_approval_before_fake_provid
         replay_status, _replay = resume(client, project_id, cloud_gate, decision="approve")
         assert replay_status == 409
         assert len(fake.requests) == 1
+
+
+def test_cloud_approval_rechecks_model_task_against_signed_subject(tmp_path: Path) -> None:
+    settings = assistant_settings(tmp_path)
+    command.upgrade(alembic_config(settings.database_url), "head")
+    fake = FakeDeepSeekProvider()
+    app = create_app(
+        settings,
+        text_embedder=HashingTextEmbedder(),
+        provider_registry=ProviderRegistry({ModelProvider.DEEPSEEK: fake}),
+    )
+    with TestClient(app) as client:
+        project_id = create_project(client)
+        thread_id = create_thread(client, project_id)
+        with app.state.database.session() as session:
+            document = Document(
+                project_id=UUID(project_id),
+                title="审批防篡改材料",
+                format=DocumentFormat.PDF,
+                language_code="zh",
+            )
+            session.add(document)
+            session.flush()
+            version = DocumentVersion(
+                project_id=UUID(project_id),
+                document_id=document.id,
+                version_number=1,
+                parent_version_id=None,
+                artifact_id=None,
+                content_sha256="7" * 64,
+                change_summary="synthetic",
+            )
+            session.add(version)
+            session.flush()
+            chunk = EvidenceChunk(
+                project_id=UUID(project_id),
+                document_id=document.id,
+                document_version_id=version.id,
+                ordinal=0,
+                index_version=settings.retrieval_index_version,
+                section_path=["范围"],
+                section_text="范围",
+                text="只允许发送这一条合成证据。",
+                page_start=1,
+                page_end=1,
+                locator={"page": 1},
+                content_sha256="8" * 64,
+            )
+            session.add(chunk)
+            session.flush()
+            version_id, chunk_id = str(version.id), str(chunk.id)
+
+        planned = start_turn(
+            client,
+            project_id,
+            thread_id,
+            "请用DeepSeek概括这篇论文",
+            document_version_ids=[version_id],
+            evidence_chunk_ids=[chunk_id],
+        )
+        status_code, cloud_gate = resume(client, project_id, planned, decision="approve")
+        assert status_code == 200, cloud_gate
+        subject = cloud_gate["current_approval"]["subject_manifest"]
+        with app.state.database.session() as session:
+            model_task = session.get(ModelTask, UUID(subject["model_task_id"]))
+            assert model_task is not None
+            model_task.model = "tampered-model"
+
+        status_code, failed = resume(client, project_id, cloud_gate, decision="approve")
+        assert status_code == 409
+        assert failed["detail"]["code"] == "workflow_integrity_error"
+        assert fake.requests == []
+        current = client.get(
+            f"/api/v1/projects/{project_id}/assistant/runs/{planned['run']['id']}"
+        ).json()
+        assert current["run"]["status"] == "failed"
 
 
 def test_rejecting_cloud_scope_sends_zero_provider_requests(tmp_path: Path) -> None:
