@@ -46,7 +46,7 @@ Kotonoha Scholar 希望提供一个以用户材料为优先、关键结论可追
 
 ## 当前阶段
 
-阶段 0 至阶段 4 均已通过验收。当前已经具备项目、受控上传、内容寻址存储、文档版本、租约解析 Job、取消/重试/崩溃恢复和解析结果查询 API；DOCX 批注/修订与复杂对象、数字 PDF、日文竖排 OCR、LaTeX 和 UTF-8 意见文本已有固定回归门槛。真实脱敏材料后续作为补充回归集。
+代码已实现到阶段 8，用户已明确通过阶段 5、6、7A、7B；当前只审核阶段 7C，阶段 8 随后单独验收，阶段 9 冻结。阶段 5 至 7B 仍待从历史混合工作区拆分独立提交；阶段 6 本机数据库没有真实 Provider 调用记录，用户批准不冒充真实外部联调。完整状态、最终企业/面试目标和每阶段门禁以 [`PLAN.md`](docs/PLAN.md) 为准。
 
 ## 当前文件
 
@@ -66,9 +66,35 @@ make migrate     # 把本地 SQLite 升级到最新结构
 make dev         # 启动 API 与 Web；浏览器访问 http://127.0.0.1:5173
 make check       # 运行格式、静态检查、单元测试和生产构建
 make job-check   # 用真实 systemd user cgroup 验证隔离解析与应用 Worker
+make setup-retrieval  # 预取约 241 MiB 的本地多语言向量模型
+make retrieval-check  # 在 1.5 GiB cgroup 内运行固定五证据严格验收
+make model-check  # 不使用 API Key，验证 Provider 契约、授权、重试和脱敏
+make workflow-check  # 验证七类审批、恢复、防篡改、幂等与迁移
+make assistant-check  # 验证动态路由、计划编辑/拒绝、隔离、幂等与重启恢复
+make research-check  # 使用 Mock/Fake 验证 Zotero、外部检索、下载安全和 Agent 接合
 ```
 
 API 文档位于 `http://127.0.0.1:8000/api/v1/docs`。本地首版身份由服务端固定，上传支持 DOCX、PDF、LaTeX、TXT 和 Markdown；默认单并发解析，单任务上限为 2 GiB 内存、512 MiB swap、240 秒和 64 MiB 结果。解析进程无网络、看不到其他 home 内容，不继承模型 API 密钥，只能读取项目与本次源文件、写入本次临时目录。
+
+阶段 5 的 Swagger 操作顺序是：上传后等待 Job 为 `succeeded`，调用对应版本的 `POST .../evidence-index`，再调用 `POST .../retrieval/search`。搜索支持 `keyword`、`vector`、`hybrid`，默认 `hybrid` 和 top 5；不传版本 ID 时只检索每份文档最新的已索引版本。FastEmbed 模型在第一次索引或向量搜索时加载，材料和向量都留在本机，不调用云端 API。
+
+阶段 6 的 Swagger 操作顺序是：先用 `GET /model-providers` 查看 Provider 是否配置；从检索结果选择明确的 `chunk_id`；调用 `POST .../model-tasks/preview` 查看用途、模型、材料、预算和 payload 哈希；确认无误后把该哈希提交到 `POST .../consent`；最后才调用 `POST .../execute`。调用状态与脱敏尝试轨迹可从 `GET .../model-calls` 和 `GET .../attempts` 查看。未授权、授权后载荷变化、撤销授权或未配置 Key 时均不会发送网络请求。
+
+阶段 7A 的固定修改子图从 `POST /projects/{project_id}/workflows` 开始：提交目标、Provider、模型以及本次允许使用的文档/证据 ID。响应会停在 `current_approval`；核对其中的审批类型、`subject_manifest` 与 `payload_sha256` 后，把 `approval_id`、相同哈希和决定提交到 `POST .../workflows/{run_id}/resume`。每次恢复只推进到下一审批点，依次覆盖云端材料、计划、证据、学术观点、引用、结构/删除和导出；运行详情、节点轨迹、记忆与工具调用可由 `GET .../workflows/{run_id}` 查看。
+
+阶段 7A 的 `apply_changes` 与 `export` 节点当前只记录准备结果，不会创建论文新版本或导出文件；真正的 Diff 应用、版本和 DOCX/LaTeX 导出属于阶段 10。工作流本身也不会绕过阶段 6 的单任务云端授权。
+
+阶段 7B 的 Swagger 操作顺序是：用 `POST .../assistant/threads` 创建研究对话，再向 `POST .../assistant/threads/{thread_id}/turns` 发送自然语言目标和本次可见材料 ID。简单问答会直接完成，材料或目标不足时返回澄清消息，多步骤/专项任务会停在计划审批。核对 `current_approval.subject_manifest` 后，向 `POST .../assistant/runs/{run_id}/resume` 提交相同哈希以及 `approve`、`edit` 或 `reject`；`edit` 只能使用响应中已有或服务端注册的能力名称，风险声明由服务端决定。线程消息与运行列表由 `GET .../assistant/threads/{thread_id}` 查看，计划版本、任务、依赖、结果、审批和工具轨迹由 `GET .../assistant/runs/{run_id}` 查看。
+
+阶段 7C 中，普通本地问答仍走最短路径；只有消息明确要求 OpenAI、DeepSeek 或云端模型时，计划才加入 `model.preview_research` 和 `model.execute_research`。计划批准后系统先生成精确 ModelTask，随后再次停在 `cloud_scope` 审批；该审批的 `subject_manifest` 包含用途、Provider、模型、材料清单、预算和 payload SHA-256。批准才执行，拒绝或错误哈希时网络请求为零。导师修改请求必须先选择材料，随后由 `revision.start_workflow` 创建可独立恢复和审批的修改子运行。
+
+阶段 8 中，文献调查计划已替换为真实的 `literature.preview_search -> literature.execute_search` 能力，计划批准前不会联网。文本分析、研究设计、结构写作和投稿检查仍是可审计的 preparation handler，阶段 11 会逐项替换，不能将准备结果理解为对应科研成果已经生成。
+
+阶段 8 的 Swagger 顺序是：先用 `GET /research-providers` 查看配置；Zotero 使用 `POST .../literature/zotero/sync` 和 `GET .../literature`；外部查询先调用 `POST .../research/search/preview`，核对 Provider、查询、上限和 `request_sha256` 后再调用 `POST .../research/searches/{run_id}/execute`。开放 PDF 先调用 `POST .../downloads/preview` 核对文献、精确 URL、许可和哈希，再调用 `POST .../downloads/{candidate_id}/execute`。错误哈希、未列入文献元数据的 URL、许可不明、私网地址、危险重定向、超限或伪装文件均不会入库。
+
+真实联调需要：在 Zotero `Settings -> Advanced` 中启用 “Allow other applications on this computer to communicate with Zotero”；在本机 `.env` 配置 `KOTONOHA_OPENALEX_API_KEY`、`KOTONOHA_BRAVE_SEARCH_API_KEY` 和 `KOTONOHA_UNPAYWALL_EMAIL`。Crossref 元数据搜索无需 Key。Zotero 端口 `23119` 只能留在本机，不能反向代理到互联网。当前自动化测试使用 Mock/Fake，没有消费真实 API 配额，也没有真实下载外部 PDF。
+
+云端默认关闭。需要实测时先从 `.env.example` 创建本机 `.env`，只在其中启用 `KOTONOHA_OPENAI_API_KEY` 或 `KOTONOHA_DEEPSEEK_API_KEY`，不要把 Key 填入 Swagger、数据库或 Git。默认每任务最多 20 个证据片段、256 KiB payload、24,000 总 token、2,000 输出 token 和估算 0.50 美元；价格快照可通过环境变量更新。OpenAI 使用 Responses 严格 JSON Schema 且 `store=false`，DeepSeek 使用 JSON Output；两者结果都必须再次通过本地 schema 和证据范围校验。
 
 阶段 3 的严格验收需要本地 Pandoc 与中日文 Tesseract 数据。Ubuntu/WSL 一次性配置：
 
@@ -94,4 +120,4 @@ make test-e2e
 
 ## 下一步
 
-进入阶段 5，实现版本隔离的 FTS5 BM25 检索基线、章节感知切分和固定 Recall@5/页码准确率评测，再以评测结果决定多语言向量模型。取得真实脱敏材料后补充验证格式保真和实际检索质量，但不阻塞当前实现。
+只审核阶段 7C 的子图/模型接合；通过后再单独审核阶段 8。阶段 7C、8 均逐项通过前不启动阶段 9。完整项目仍必须继续覆盖浏览器工作区、Diff/导出、八类科研能力、评估与可观测、多用户互联网部署、企业加固和作品集发布，并通过阶段 15 的最终发布矩阵。

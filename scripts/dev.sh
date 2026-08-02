@@ -13,6 +13,28 @@ if [[ ! -x "$PYTHON_BIN" || ! -d "$PROJECT_ROOT/apps/web/node_modules" ]]; then
   exit 1
 fi
 
+assert_port_available() {
+  "$PYTHON_BIN" - "$1" "$2" <<'PY'
+import socket
+import sys
+
+host = sys.argv[1]
+port = int(sys.argv[2])
+family = socket.AF_INET6 if ":" in host else socket.AF_INET
+
+with socket.socket(family, socket.SOCK_STREAM) as probe:
+    try:
+        probe.bind((host, port))
+    except OSError as error:
+        print(f"Cannot start: {host}:{port} is unavailable ({error}).", file=sys.stderr)
+        print("Stop the existing development server or choose another API_PORT/WEB_PORT.", file=sys.stderr)
+        raise SystemExit(2) from None
+PY
+}
+
+assert_port_available "$API_HOST_VALUE" "$API_PORT_VALUE"
+assert_port_available "$WEB_HOST_VALUE" "$WEB_PORT_VALUE"
+
 cleanup() {
   local exit_code=$?
   trap - EXIT INT TERM
@@ -37,7 +59,7 @@ API_PID=$!
 
 (
   cd "$PROJECT_ROOT/apps/web"
-  exec npm run dev -- --host "$WEB_HOST_VALUE" --port "$WEB_PORT_VALUE"
+  exec npm run dev -- --host "$WEB_HOST_VALUE" --port "$WEB_PORT_VALUE" --strictPort
 ) &
 WEB_PID=$!
 

@@ -15,6 +15,35 @@ DOMAIN_TABLES = {
     "document_annotations",
     "document_parses",
     "parse_jobs",
+    "evidence_chunks",
+    "evidence_chunk_blocks",
+    "chunk_embeddings",
+    "retrieval_runs",
+    "retrieval_hits",
+    "evidence_chunks_fts",
+    "prompt_templates",
+    "model_tasks",
+    "consent_grants",
+    "model_calls",
+    "model_call_attempts",
+    "conversation_threads",
+    "conversation_messages",
+    "workflow_runs",
+    "workflow_node_runs",
+    "approval_requests",
+    "workflow_memories",
+    "tool_invocations",
+    "agent_plans",
+    "plan_revisions",
+    "agent_tasks",
+    "task_dependencies",
+    "task_results",
+    "literature_records",
+    "literature_sources",
+    "zotero_sync_states",
+    "external_search_runs",
+    "external_search_hits",
+    "download_candidates",
 }
 
 
@@ -28,7 +57,7 @@ def test_migration_upgrades_fresh_database_and_matches_metadata(tmp_path: Path) 
         assert DOMAIN_TABLES.issubset(inspect(engine).get_table_names())
         with engine.connect() as connection:
             assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                "e65ce32a1f7b"
+                "f6bf62d536aa"
             )
     finally:
         engine.dispose()

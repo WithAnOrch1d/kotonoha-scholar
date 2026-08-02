@@ -10,6 +10,11 @@ requires-python = ">=3.12"
 dependencies = [
   "alembic==1.18.5",
   "fastapi==0.141.1",
+  "fastembed==0.8.0",
+  "httpcore==1.0.9",
+  "httpx==0.28.1",
+  "langgraph==1.2.9",
+  "langgraph-checkpoint-sqlite==3.1.0",
   "lxml==6.1.1",
   "pylatexenc==2.11",
   "pymupdf==1.28.0",
@@ -26,7 +31,7 @@ paddle-ocr-experiment = [
   "paddlepaddle==3.3.1",
 ]
 dev = [
-  "httpx>=0.28.1,<0.29",
+  "httpx2==2.7.0",
   "mypy>=2.3.0,<2.4",
   "pytest>=9.0.2,<10",
   "pytest-cov>=7.0.0,<8",
@@ -43,6 +48,7 @@ markers = [
   "ocr_acceptance: runs default Tesseract OCR against the fixed CER gate",
   "system_cgroup: requires a running systemd user manager for parser isolation",
   "system_pandoc: requires the local Pandoc binary",
+  "retrieval_acceptance: runs the fixed five-evidence gate with the real local model",
 ]
 
 [tool.ruff]

@@ -48,3 +48,47 @@ class JobStateConflictError(DomainError):
 
 class ParseExecutionError(ParsingError):
     """The isolated parser could not run or returned an invalid result."""
+
+
+class ModelTaskConflictError(DomainError):
+    """A model task transition or immutable payload check failed."""
+
+
+class ConsentRequiredError(ModelTaskConflictError):
+    """A cloud call lacks an active grant for its exact payload."""
+
+
+class ModelBudgetExceededError(DomainError):
+    """A request exceeds its token, byte, or estimated cost budget."""
+
+
+class ProviderUnavailableError(DomainError):
+    """The selected model provider has no usable in-memory configuration."""
+
+
+class ResearchProviderError(DomainError):
+    """A Zotero or external research provider returned an unusable response."""
+
+
+class InvalidResearchRequestError(DomainError):
+    """A research request violates a known provider or resource limit."""
+
+
+class ExternalActionConflictError(DomainError):
+    """An external search or download failed its state or exact-payload check."""
+
+
+class UnsafeExternalResourceError(DomainError):
+    """An external URL, license, redirect, or downloaded payload is unsafe."""
+
+
+class WorkflowConflictError(DomainError):
+    """A workflow transition is invalid for its current state."""
+
+
+class WorkflowIntegrityError(WorkflowConflictError):
+    """A workflow checkpoint, approval, or replay payload failed integrity checks."""
+
+
+class ToolPermissionError(DomainError):
+    """A workflow attempted to execute a tool outside its allowlist."""
